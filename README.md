@@ -10,13 +10,13 @@ A calm, phone-first job application kit. Add it to your phone's home screen and 
 
 ## How it's built
 
-Plain HTML, CSS and JavaScript in `public/`. No build step, no accounts, no database.
+Plain HTML, CSS and JavaScript in `docs/`. No build step, no accounts, no database.
 
-- `public/jobs.json` is the list of roles. Add new roles here (a commit redeploys the app).
+- `docs/jobs.json` is the list of roles. Add new roles here (a commit redeploys the app).
 - Your profile, letters, answers and statuses are stored **only on your phone** (localStorage). Use Profile → Save backup to keep a copy.
 - Personal details are never committed to this repo. They are loaded once from a private setup link (`/#setup=…`) that is decoded in the browser.
 
-## Role entry format (`public/jobs.json`)
+## Role entry format (`docs/jobs.json`)
 
 ```json
 { "id": "company-role", "title": "", "company": "", "where": "City · hybrid", "pay": "", "url": "https://…", "fit": 80, "why": "One line on why it fits", "added": "YYYY-MM-DD", "checked": "YYYY-MM-DD" }

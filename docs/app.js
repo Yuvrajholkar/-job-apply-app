@@ -331,11 +331,11 @@ const importSetup = async () => {
 (async () => {
   await importSetup();
   render();
-  try { const r = await fetch('/jobs.json', { cache: 'no-cache' }); const d = await r.json(); remote = Array.isArray(d.jobs) ? d.jobs : []; }
+  try { const r = await fetch('jobs.json', { cache: 'no-cache' }); const d = await r.json(); remote = Array.isArray(d.jobs) ? d.jobs : []; }
   catch (e) { toast('Offline: showing saved roles'); }
   if (remote.length) { try { localStorage.setItem('apply.jobs', JSON.stringify(remote)); } catch (e) {} }
   else { try { remote = JSON.parse(localStorage.getItem('apply.jobs') || '[]'); } catch (e) {} }
   const a = document.activeElement; if (!(a && view.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 })();
