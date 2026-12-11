@@ -22,4 +22,6 @@ Plain HTML, CSS and JavaScript in `docs/`. No build step, no accounts, no databa
 { "id": "company-role", "title": "", "company": "", "where": "City · hybrid", "pay": "", "url": "https://…", "fit": 80, "why": "One line on why it fits", "added": "YYYY-MM-DD", "checked": "YYYY-MM-DD" }
 ```
 
-Deploys on Vercel as a static site (`vercel.json`).
+## Hosting
+
+Live at https://apply-kit-pied.vercel.app. The Vercel project proxies the files in `docs/` straight from this branch on GitHub, so any push goes live within about 5 minutes, with no build. (`vercel.json` in the repo is for a normal Git-linked Vercel project, if one is set up later.)
