@@ -91,6 +91,30 @@ const openClaude = prompt => {
   window.open(url.length < 14000 ? url : 'https://claude.ai/new', '_blank', 'noopener');
 };
 
+/* In-app drafting through /api/draft (key lives on the server; the phone sends its private app key). */
+const aiReady = () => !!S.appKey;
+let aiBusy = null;
+const aiDraft = async (kind, prompt, jid, q) => {
+  showHand(kind === 'letter' ? 'letter' : kind === 'follow' ? 'follow' : 'answer', jid, q);
+  const box = $('#paste-' + (kind === 'letter' ? 'letter' : kind === 'follow' ? 'follow' : 'answer'));
+  if (!box) return;
+  aiBusy?.abort(); aiBusy = new AbortController();
+  box.value = ''; box.placeholder = 'Claude is writing…'; box.readOnly = true;
+  try {
+    const r = await fetch('api/draft', { method: 'POST', signal: aiBusy.signal, headers: { 'content-type': 'application/json', 'x-app-key': S.appKey }, body: JSON.stringify({ kind, prompt }) });
+    if (!r.ok) {
+      box.readOnly = false; box.placeholder = "Paste Claude's reply";
+      if (r.status === 503) { toast('In-app Claude is not switched on yet. Using the Claude app.'); return openClaude(prompt); }
+      if (r.status === 401) { toast('This phone is not allowed to use in-app Claude. Load the latest setup link.'); return; }
+      toast('Could not draft right now'); return;
+    }
+    const rd = r.body.getReader(); const dec = new TextDecoder();
+    for (;;) { const { done, value } = await rd.read(); if (done) break; box.value += dec.decode(value, { stream: true }); box.style.height = 'auto'; box.style.height = box.scrollHeight + 'px'; }
+    toast('Done. Check it, then tap Save.');
+  } catch (e) { if (e.name !== 'AbortError') toast('Connection lost. Try again.'); }
+  box.readOnly = false; box.placeholder = "Paste Claude's reply";
+};
+
 /* ---------- cover letter PDF ---------- */
 let pdfLib = null;
 const loadPdf = () => pdfLib || (pdfLib = new Promise((ok, no) => {
@@ -158,7 +182,7 @@ const quick = () => { const p = P(); return [['Email', p.email], ['Phone', p.pho
 const details = () => quick().length ? `<div class="rows">${quick().map(([k, v], i) => `<button class="copyrow" data-copyq="${i}" aria-label="Copy ${esc(k)}"><span><small>${esc(k)}</small>${esc(String(v).replace(/^https:\/\/(www\.)?/, ''))}</span>${copyIcon}</button>`).join('')}</div>` : '<a class="link" href="#me">Add your details in Profile</a>';
 
 const pasteBox = (kind, label, jid) => `<div class="card" id="hand-${kind}" ${S.pending && S.pending.jid === jid && S.pending.kind === kind ? '' : 'hidden'}>
-<ol><li>Claude opens with your prompt. If it is empty, paste it: it is already copied.</li><li>Copy Claude's reply.</li><li>Paste it below and save.</li></ol>
+${aiReady() ? '<p class="sub" style="margin:0 0 10px">Claude writes it here. Check it, edit anything you like, then save.</p>' : '<ol><li>Claude opens with your prompt. If it is empty, paste it: it is already copied.</li><li>Copy Claude\'s reply.</li><li>Paste it below and save.</li></ol>'}
 <label for="paste-${kind}" style="margin-top:0">${label}</label>
 <textarea id="paste-${kind}" placeholder="Paste Claude's reply"></textarea>
 <button class="btn" style="margin-top:10px" data-savepaste="${kind}">Save</button><button class="link mute" data-cancelpaste style="width:100%;justify-content:center">Cancel</button></div>`;
@@ -179,8 +203,8 @@ ${j.why ? `<p class="why">${esc(j.why)}</p>` : ''}
 ${j.letter ? `<div class="letter" id="letter">${esc(j.letter)}</div>
 <button class="link" id="more">Read full letter</button>
 <div class="two" style="margin-top:8px"><button class="btn" data-copyl>Copy</button><button class="btn sec" data-pdf>Save PDF</button></div>
-<div class="tools"><button class="link" data-edit>Edit</button><button class="link" data-write>Rewrite with Claude</button></div>`
-    : `<p class="sub" style="margin:0 0 14px">Claude writes one from your real projects. Copy it back here and it is saved.</p><button class="btn" data-write>Write with Claude</button>`}
+<div class="tools"><button class="link" data-edit>Edit</button><button class="link" data-write>${aiReady() ? 'Rewrite' : 'Rewrite with Claude'}</button></div>`
+    : `<p class="sub" style="margin:0 0 14px">Claude writes one from your real projects${aiReady() ? ' in about 20 seconds' : '. Copy it back here and it is saved'}.</p><button class="btn" data-write>${aiReady() ? 'Write my cover letter' : 'Write with Claude'}</button>`}
 ${pasteBox('letter', 'Your cover letter', id)}</section>
 
 <section class="step"><div class="sh"><span class="n${nq ? ' ok' : ''}">${nq ? '✓' : '2'}</span><h2>Form questions</h2></div>
@@ -188,7 +212,7 @@ ${pasteBox('letter', 'Your cover letter', id)}</section>
 <div style="margin-top:${nq ? 14 : 0}px">
 <textarea id="question" aria-label="Question from the form" placeholder="Paste a question from the form"></textarea>
 <div class="seg" role="group" aria-label="Answer length">${['short', 'medium', 'long'].map(l => `<button data-len="${l}" aria-pressed="${l === len}">${l[0].toUpperCase() + l.slice(1)}</button>`).join('')}</div>
-<button class="btn sec" data-ask>Draft with Claude</button>
+<button class="btn sec" data-ask>${aiReady() ? 'Draft answer' : 'Draft with Claude'}</button>
 ${S.pending && S.pending.jid === id && S.pending.kind === 'answer' ? `<p class="note">Question: ${esc(S.pending.q)}</p>` : ''}${pasteBox('answer', 'Claude\'s answer', id)}</div></section>
 
 <section class="step"><div class="sh"><span class="n">3</span><h2>Your details</h2></div>
@@ -197,7 +221,7 @@ ${S.pending && S.pending.jid === id && S.pending.kind === 'answer' ? `<p class="
 
 ${todo ? '' : `<section class="step"><div class="sh"><h2>Follow-up</h2></div>
 <p class="sub" style="margin:-6px 0 12px">A short, friendly note a week after applying is normal in the UK.</p>
-<button class="btn sec" data-follow>Draft follow-up with Claude</button>
+<button class="btn sec" data-follow>${aiReady() ? 'Draft follow-up' : 'Draft follow-up with Claude'}</button>
 ${pasteBox('follow', 'Follow-up message', id)}
 ${j.followup ? `<div class="qa"><div class="a" style="color:var(--ink)">${esc(j.followup)}</div><div class="tools"><button class="link" data-copyf>Copy message</button></div></div>` : ''}</section>`}
 
@@ -288,12 +312,12 @@ view.addEventListener('click', e => {
   else if ('copyf' in d) copy(j.followup, 'Message copied');
   else if ('dela' in d) { const a = [...j.answers]; a.splice(+d.dela, 1); setJob(jid, { answers: a }); render(); }
   else if ('pdf' in d) makePdf(j);
-  else if ('write' in d) { if (needsSetup()) return toast('Add your details in Profile first'); openClaude(letterPrompt(j)); showHand('letter', jid); }
-  else if ('follow' in d) { openClaude(followPrompt(j)); showHand('follow', jid); }
+  else if ('write' in d) { if (needsSetup()) return toast('Add your details in Profile first'); if (aiReady()) aiDraft('letter', letterPrompt(j), jid); else { openClaude(letterPrompt(j)); showHand('letter', jid); } }
+  else if ('follow' in d) { if (aiReady()) aiDraft('follow', followPrompt(j), jid); else { openClaude(followPrompt(j)); showHand('follow', jid); } }
   else if ('ask' in d) {
     const q = $('#question').value.trim(); if (!q) return toast('Paste a question first');
     if (needsSetup()) return toast('Add your details in Profile first');
-    openClaude(answerPrompt(q, j, len)); showHand('answer', jid, q);
+    if (aiReady()) aiDraft('answer', answerPrompt(q, j, len), jid, q); else { openClaude(answerPrompt(q, j, len)); showHand('answer', jid, q); }
   }
   else if (d.savepaste) {
     const v = $('#paste-' + d.savepaste).value.trim(); if (!v) return toast('Paste Claude\'s reply first');
@@ -309,7 +333,7 @@ view.addEventListener('click', e => {
       .catch(() => { toast('Paste it by hand below'); const dt = b.parentElement.querySelector('details'); if (dt) dt.open = true; });
   }
   else if ('usesetup' in d) { const c = codeFrom(b.parentElement.querySelector('textarea').value); if (!c) return toast('That is not a setup link'); applySetup(c).then(ok => ok && render()); }
-  else if ('cancelpaste' in d) { S.pending = null; persist(); render(); }
+  else if ('cancelpaste' in d) { aiBusy?.abort(); S.pending = null; persist(); render(); }
   else if ('edit' in d) {
     $('#letter').outerHTML = `<textarea id="letterEd" style="min-height:420px">${esc(j.letter)}</textarea>`;
     $('#more')?.remove(); delete b.dataset.edit; b.textContent = 'Save edit'; b.dataset.saveedit = '1';
@@ -362,6 +386,7 @@ const applySetup = async code => {
     const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
     const o = JSON.parse(txt);
     if (o.profile) S.profile = { ...(S.profile || {}), ...o.profile };
+    if (o.appKey) S.appKey = o.appKey;
     for (const [id, letter] of Object.entries(o.letters || {})) if (!S.state[id]?.letter) setJob(id, { letter });
     persist(); toast('Your details are set up on this phone'); return true;
   } catch (e) { toast('That setup link did not work'); return false; }
