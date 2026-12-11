@@ -148,7 +148,7 @@ const vApply = () => {
   const list = jobs().filter(j => st(j) === 'toapply').sort((a, b) => (b.added || '').localeCompare(a.added || '') || (b.fit || 0) - (a.fit || 0));
   const dues = jobs().filter(due).length;
   return `<div class="head"><h1>${list.length ? list.length + ' role' + (list.length > 1 ? 's' : '') + ' to apply for' : 'All caught up'}</h1><p class="sub">Best matches first. About 5 minutes each.</p></div>
-${needsSetup() ? '<a class="notice warn" href="#me"><span>Add your details first so letters and copying work</span><span class="chev">›</span></a>' : ''}
+${needsSetup() ? setupBox() : ''}
 ${dues ? `<a class="notice" href="#tracker"><span>${dues} application${dues > 1 ? 's' : ''} ready for a follow-up</span><span class="chev">›</span></a>` : ''}
 ${list.length ? `<div class="list">${list.map(j => item(j)).join('')}</div>` : '<div class="empty">New roles appear here when they are found.</div>'}
 <a class="link" href="#add" style="margin-top:12px">+ Add a role I found</a>`;
@@ -226,7 +226,7 @@ const PF = [['name', 'Full name'], ['headline', 'Headline'], ['email', 'Email', 
 const vMe = () => {
   const p = P(); const miss = ['notice', 'salary'].filter(k => !p[k]);
   return `<div class="head"><h1>Profile</h1><p class="sub">Stays on this phone. Used for one-tap copying and the prompts Claude gets.</p></div>
-${p.name && miss.length ? `<div class="notice warn">Add your ${miss.map(k => k === 'notice' ? 'notice period' : 'salary expectation').join(' and ')}: most forms ask.</div>` : ''}
+${needsSetup() ? setupBox() : ''}${p.name && miss.length ? `<div class="notice warn">Add your ${miss.map(k => k === 'notice' ? 'notice period' : 'salary expectation').join(' and ')}: most forms ask.</div>` : ''}
 <form id="pf">${PF.map(([k, l, t]) => `<label for="p-${k}">${l}</label><input id="p-${k}" name="${k}" ${t ? `type="${t}"` : ''} value="${esc(p[k] || '')}" autocomplete="off">`).join('')}
 <details><summary>Background Claude uses</summary>
 <label for="p-background">Your CV and projects</label><textarea id="p-background" name="background" style="min-height:300px">${esc(p.background || '')}</textarea>
@@ -236,6 +236,8 @@ ${p.name && miss.length ? `<div class="notice warn">Add your ${miss.map(k => k =
 <div class="section"><h2>Your CVs</h2>
 <p class="sub" style="margin:0 0 12px">Saved on this phone. Download one to attach it to an application.</p>${cvRows()}
 ${Object.values(cvMeta).some(Boolean) ? '<button class="link mute" data-cvclear>Replace CVs</button>' : ''}</div>
+
+${needsSetup() ? '' : `<div class="section"><details><summary>Load details from a setup link</summary>${setupBox()}</details></div>`}
 
 <div class="section"><h2>Appearance</h2>
 <div class="seg" role="group" aria-label="Appearance">${[['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button data-theme="${k}" aria-pressed="${S.theme === k}">${l}</button>`).join('')}</div></div>
@@ -302,6 +304,11 @@ view.addEventListener('click', e => {
   }
   else if (d.cvget) { getCv(d.cvget).then(f => f ? shareOrSave(f.blob, f.name) : toast('CV not found')); }
   else if ('cvclear' in d) { Promise.all(CVS.map(([k]) => delCv(k))).then(loadCvMeta).then(render); }
+  else if ('pastesetup' in d) {
+    (navigator.clipboard && navigator.clipboard.readText ? navigator.clipboard.readText() : Promise.reject()).then(t => { const c = codeFrom(t); if (!c) return toast('No setup link copied. Copy it from the chat first.'); applySetup(c).then(ok => ok && render()); })
+      .catch(() => { toast('Paste it by hand below'); const dt = b.parentElement.querySelector('details'); if (dt) dt.open = true; });
+  }
+  else if ('usesetup' in d) { const c = codeFrom(b.parentElement.querySelector('textarea').value); if (!c) return toast('That is not a setup link'); applySetup(c).then(ok => ok && render()); }
   else if ('cancelpaste' in d) { S.pending = null; persist(); render(); }
   else if ('edit' in d) {
     $('#letter').outerHTML = `<textarea id="letterEd" style="min-height:420px">${esc(j.letter)}</textarea>`;
@@ -347,15 +354,23 @@ view.addEventListener('submit', e => {
 const importSetup = async () => {
   const m = location.hash.match(/^#setup=([A-Za-z0-9_-]+)/); if (!m) return;
   history.replaceState(null, '', location.pathname + '#apply');
+  await applySetup(m[1]);
+};
+const applySetup = async code => {
   try {
-    const bin = Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const bin = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
     const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
     const o = JSON.parse(txt);
     if (o.profile) S.profile = { ...(S.profile || {}), ...o.profile };
     for (const [id, letter] of Object.entries(o.letters || {})) if (!S.state[id]?.letter) setJob(id, { letter });
-    persist(); toast('Your details are set up on this phone');
-  } catch (e) { toast('That setup link did not work'); }
+    persist(); toast('Your details are set up on this phone'); return true;
+  } catch (e) { toast('That setup link did not work'); return false; }
 };
+const codeFrom = t => { const m = String(t || '').match(/setup=([A-Za-z0-9_-]{50,})/) || String(t || '').trim().match(/^([A-Za-z0-9_-]{200,})$/); return m ? m[1] : ''; };
+const setupBox = () => `<div class="card" style="margin:0 0 16px"><h2 style="margin-bottom:6px">Load your details</h2>
+<p class="sub" style="margin:0 0 12px">In the chat, press and hold the setup link and tap Copy. Then tap the button below.</p>
+<button class="btn" data-pastesetup>Paste setup link</button>
+<details><summary>Paste it by hand instead</summary><textarea placeholder="Paste the setup link here"></textarea><button class="btn sec" style="margin-top:8px" data-usesetup>Load details</button></details></div>`;
 
 /* ---------- boot ---------- */
 (async () => {
