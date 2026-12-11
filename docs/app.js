@@ -92,7 +92,9 @@ const openClaude = prompt => {
 };
 
 /* In-app drafting through /api/draft (key lives on the server; the phone sends its private app key). */
-const aiReady = () => !!S.appKey;
+/* Switched off (11 Dec): Yuvraj chose to keep the copy-and-paste flow, no API key. Set AI_ON = true to bring it back. */
+const AI_ON = false;
+const aiReady = () => AI_ON && !!S.appKey;
 let aiBusy = null;
 const aiDraft = async (kind, prompt, jid, q) => {
   showHand(kind === 'letter' ? 'letter' : kind === 'follow' ? 'follow' : 'answer', jid, q);
@@ -104,7 +106,7 @@ const aiDraft = async (kind, prompt, jid, q) => {
     const r = await fetch('api/draft', { method: 'POST', signal: aiBusy.signal, headers: { 'content-type': 'application/json', 'x-app-key': S.appKey }, body: JSON.stringify({ kind, prompt }) });
     if (!r.ok) {
       box.readOnly = false; box.placeholder = "Paste Claude's reply";
-      if (r.status === 503) { toast('In-app Claude is not switched on yet. Using the Claude app.'); return openClaude(prompt); }
+      if (r.status === 503) { toast('Opening the Claude app instead'); return openClaude(prompt); }
       if (r.status === 401) { toast('This phone is not allowed to use in-app Claude. Load the latest setup link.'); return; }
       toast('Could not draft right now'); return;
     }
