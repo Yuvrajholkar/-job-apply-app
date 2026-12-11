@@ -116,6 +116,25 @@ const makePdf = async j => {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('PDF saved');
 };
 
+/* ---------- CVs: PDFs kept on this phone (IndexedDB) ---------- */
+const CVS = [['design', 'Product design CV'], ['pm', 'Product manager CV']];
+const idb = () => new Promise((ok, no) => { const r = indexedDB.open('apply-files', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const fileOp = async (mode, fn) => { const db = await idb(); return new Promise((ok, no) => { const t = db.transaction('files', mode); const q = fn(t.objectStore('files')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }); };
+const getCv = k => fileOp('readonly', st => st.get(k));
+const putCv = (k, v) => fileOp('readwrite', st => st.put(v, k));
+const delCv = k => fileOp('readwrite', st => st.delete(k));
+let cvMeta = {};
+const loadCvMeta = async () => { try { for (const [k] of CVS) { const f = await getCv(k); cvMeta[k] = f ? { name: f.name, size: f.blob.size } : null; } } catch (e) {} };
+const shareOrSave = async (blob, name) => {
+  const file = new File([blob], name, { type: blob.type || 'application/pdf' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Saved to Downloads');
+};
+const cvRows = () => `<div class="rows">${CVS.map(([k, l]) => cvMeta[k]
+  ? `<div class="copyrow"><span><small>${esc(l)}</small>${esc(cvMeta[k].name)}</span><button class="link" data-cvget="${k}">Download</button></div>`
+  : `<label class="copyrow" style="margin:0;font-size:16px;font-weight:400;cursor:pointer"><span><small>${esc(l)}</small><span style="color:var(--acc);font-weight:600">Add PDF</span></span><input type="file" accept="application/pdf,.pdf" data-cvput="${k}" hidden></label>`).join('')}</div>`;
+
 /* ---------- views ---------- */
 const view = $('#view');
 const item = (j, right) => `<a class="item" href="#job/${encodeURIComponent(j.id)}"><div>
@@ -173,7 +192,8 @@ ${pasteBox('letter', 'Your cover letter', id)}</section>
 ${S.pending && S.pending.jid === id && S.pending.kind === 'answer' ? `<p class="note">Question: ${esc(S.pending.q)}</p>` : ''}${pasteBox('answer', 'Claude\'s answer', id)}</div></section>
 
 <section class="step"><div class="sh"><span class="n">3</span><h2>Your details</h2></div>
-<p class="sub" style="margin:-6px 0 12px">Tap to copy into the form.</p>${details()}</section>
+<p class="sub" style="margin:-6px 0 12px">Tap to copy into the form.</p>${details()}
+<p class="sub" style="margin:16px 0 8px">Your CVs</p>${cvRows()}</section>
 
 ${todo ? '' : `<section class="step"><div class="sh"><h2>Follow-up</h2></div>
 <p class="sub" style="margin:-6px 0 12px">A short, friendly note a week after applying is normal in the UK.</p>
@@ -213,6 +233,10 @@ ${p.name && miss.length ? `<div class="notice warn">Add your ${miss.map(k => k =
 <label for="p-style">Writing style</label><textarea id="p-style" name="style">${esc(p.style || '')}</textarea></details>
 <button class="btn" style="margin-top:20px">Save</button></form>
 
+<div class="section"><h2>Your CVs</h2>
+<p class="sub" style="margin:0 0 12px">Saved on this phone. Download one to attach it to an application.</p>${cvRows()}
+${Object.values(cvMeta).some(Boolean) ? '<button class="link mute" data-cvclear>Replace CVs</button>' : ''}</div>
+
 <div class="section"><h2>Appearance</h2>
 <div class="seg" role="group" aria-label="Appearance">${[['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button data-theme="${k}" aria-pressed="${S.theme === k}">${l}</button>`).join('')}</div></div>
 
@@ -248,7 +272,7 @@ const render = () => {
   $('#c-apply').innerHTML = t ? `<b>${t}</b>` : ''; $('#c-due').innerHTML = d ? `<b>${d}</b>` : '';
   scrollTo(0, same ? y : 0);
 };
-addEventListener('hashchange', render);
+addEventListener('hashchange', () => { if (location.hash.startsWith('#setup=')) importSetup().then(render); else render(); });
 
 /* ---------- interactions ---------- */
 const jidNow = () => { const m = route().match(/^job\/(.+)/); return m ? decodeURIComponent(m[1]) : null; };
@@ -276,6 +300,8 @@ view.addEventListener('click', e => {
     if (d.savepaste === 'answer') { const q = (S.pending && S.pending.q) || $('#question').value.trim() || 'Question'; setJob(jid, { answers: [...(j.answers || []), { q, a: v }] }); }
     S.pending = null; persist(); render(); toast('Saved');
   }
+  else if (d.cvget) { getCv(d.cvget).then(f => f ? shareOrSave(f.blob, f.name) : toast('CV not found')); }
+  else if ('cvclear' in d) { Promise.all(CVS.map(([k]) => delCv(k))).then(loadCvMeta).then(render); }
   else if ('cancelpaste' in d) { S.pending = null; persist(); render(); }
   else if ('edit' in d) {
     $('#letter').outerHTML = `<textarea id="letterEd" style="min-height:420px">${esc(j.letter)}</textarea>`;
@@ -297,6 +323,10 @@ view.addEventListener('click', e => {
 view.addEventListener('change', async e => {
   const s = e.target; const jid = jidNow();
   if (s.id === 'stsel') { const p = { status: s.value }; const j = job(jid); if (['applied', 'followup', 'interview', 'offer'].includes(s.value) && !j.appliedOn) p.appliedOn = today(); setJob(jid, p); s.blur(); render(); toast('Status saved'); }
+  if (s.dataset && s.dataset.cvput && s.files[0]) {
+    const f = s.files[0]; if (f.size > 15e6) return toast('That file is too big');
+    try { await putCv(s.dataset.cvput, { name: f.name, blob: f }); await loadCvMeta(); render(); toast('CV saved on this phone'); } catch (_) { toast('Could not save the CV'); }
+  }
   if (s.id === 'notes') { setJob(jid, { notes: s.value }); toast('Note saved'); }
   if (s.id === 'restore' && s.files[0]) {
     try { const o = JSON.parse(await s.files[0].text()); if (!o || typeof o !== 'object' || !o.state) throw 0; S = { ...S, ...o }; persist(); applyTheme(); render(); toast('Restored'); }
@@ -321,7 +351,7 @@ const importSetup = async () => {
     const bin = Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
     const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
     const o = JSON.parse(txt);
-    if (o.profile) S.profile = { ...o.profile, ...Object.fromEntries(Object.entries(S.profile || {}).filter(([, v]) => v)) };
+    if (o.profile) S.profile = { ...(S.profile || {}), ...o.profile };
     for (const [id, letter] of Object.entries(o.letters || {})) if (!S.state[id]?.letter) setJob(id, { letter });
     persist(); toast('Your details are set up on this phone');
   } catch (e) { toast('That setup link did not work'); }
@@ -330,6 +360,7 @@ const importSetup = async () => {
 /* ---------- boot ---------- */
 (async () => {
   await importSetup();
+  await loadCvMeta();
   render();
   try { const r = await fetch('jobs.json', { cache: 'no-cache' }); const d = await r.json(); remote = Array.isArray(d.jobs) ? d.jobs : []; }
   catch (e) { toast('Offline: showing saved roles'); }
