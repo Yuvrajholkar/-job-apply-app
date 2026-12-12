@@ -385,15 +385,18 @@ view.addEventListener('submit', e => {
 const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 let ckey = null;
 const openPack = async path => {
-  if (!S.packKey || !crypto.subtle) return null;
-  ckey = ckey || await crypto.subtle.importKey('raw', unb64(S.packKey), 'AES-GCM', false, ['decrypt']);
+  if (!S.packPriv || !crypto.subtle) return null;
+  ckey = ckey || await crypto.subtle.importKey('jwk', { ...S.packPriv, key_ops: ['deriveBits'] }, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
   const r = await fetch(path, { cache: 'no-cache' }); if (!r.ok) return null;
-  const o = await r.json();
-  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) }, ckey, unb64(o.ct));
+  const o = await r.json(); if (o.v !== 2) return null;
+  const epk = await crypto.subtle.importKey('raw', unb64(o.epk), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: epk }, ckey, 256);
+  const aes = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', bits), 'AES-GCM', false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) }, aes, unb64(o.ct));
   return JSON.parse(new TextDecoder().decode(pt));
 };
 const loadPacks = async () => {
-  if (!S.packKey) return false; let changed = false;
+  if (!S.packPriv) return false; let changed = false;
   try { const l = await openPack('packs/library.json'); if (l && Array.isArray(l.library)) { S.library = l.library; changed = true; } } catch (e) {}
   for (const j of remote) {
     if (!j.pack || (S.state[j.id] || {}).packed === j.pack) continue;
@@ -422,7 +425,7 @@ const applySetup = async code => {
     const o = JSON.parse(txt);
     if (o.profile) S.profile = { ...(S.profile || {}), ...o.profile };
     if (o.appKey) S.appKey = o.appKey;
-    if (o.packKey && o.packKey !== S.packKey) { S.packKey = o.packKey; ckey = null; for (const k in S.state) delete S.state[k].packed; }
+    if (o.packPriv && JSON.stringify(o.packPriv) !== JSON.stringify(S.packPriv)) { S.packPriv = o.packPriv; ckey = null; for (const k in S.state) delete S.state[k].packed; }
     for (const [id, letter] of Object.entries(o.letters || {})) if (!S.state[id]?.letter) setJob(id, { letter });
     persist(); toast('Your details are set up on this phone'); loadPacks().then(c => c && render()); return true;
   } catch (e) { toast('That setup link did not work'); return false; }
