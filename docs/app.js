@@ -169,12 +169,14 @@ const item = (j, right) => `<a class="item" href="#job/${encodeURIComponent(j.id
 <div class="meta">${esc((j.where || '').split(' · ')[0])}${j.pay ? ' · ' + esc(j.pay) : ''}</div>${st(j) === 'toapply' && j.letter ? `<div class="ready">Ready to send${j.mins ? ' · about ' + j.mins + ' min' : ''}</div>` : ''}</div>${right || '<span class="chev" aria-hidden="true">›</span>'}</a>`;
 
 const needsSetup = () => !P().name;
+const needsKey = () => !S.packPriv && remote.some(j => j.pack);
+const keyBox = () => setupBox().replace('<h2 style="margin-bottom:6px">Load your details</h2>', '<h2 style="margin-bottom:6px">Unlock your ready letters</h2>').replace('In the chat, press and hold the setup link', 'Your cover letters and answers are written but locked. In the chat, press and hold the newest setup link');
 
 const vApply = () => {
   const list = jobs().filter(j => st(j) === 'toapply').sort((a, b) => (b.added || '').localeCompare(a.added || '') || (b.fit || 0) - (a.fit || 0));
   const dues = jobs().filter(due).length;
   return `<div class="head"><h1>${list.length ? list.length + ' role' + (list.length > 1 ? 's' : '') + ' to apply for' : 'All caught up'}</h1><p class="sub">${list.some(j => j.letter) ? 'Letters and answers are written. Open one, copy, send.' : 'Best matches first. About 5 minutes each.'}</p></div>
-${needsSetup() ? setupBox() : ''}
+${needsSetup() ? setupBox() : needsKey() ? keyBox() : ''}
 ${dues ? `<a class="notice" href="#tracker"><span>${dues} application${dues > 1 ? 's' : ''} ready for a follow-up</span><span class="chev">›</span></a>` : ''}
 ${list.length ? `<div class="list">${list.map(j => item(j)).join('')}</div>` : '<div class="empty">New roles appear here when they are found.</div>'}
 <a class="link" href="#add" style="margin-top:12px">+ Add a role I found</a>`;
@@ -206,7 +208,7 @@ ${j.letter ? `<div class="letter" id="letter">${esc(j.letter)}</div>
 <button class="link" id="more">Read full letter</button>
 <div class="two" style="margin-top:8px"><button class="btn" data-copyl>Copy</button><button class="btn sec" data-pdf>Save PDF</button></div>
 <div class="tools"><button class="link" data-edit>Edit</button><button class="link" data-write>${aiReady() ? 'Rewrite' : 'Rewrite with Claude'}</button></div>`
-    : `<p class="sub" style="margin:0 0 14px">Claude writes one from your real projects${aiReady() ? ' in about 20 seconds' : '. Copy it back here and it is saved'}.</p><button class="btn" data-write>${aiReady() ? 'Write my cover letter' : 'Write with Claude'}</button>`}
+    : j.pack && needsKey() ? keyBox() : `<p class="sub" style="margin:0 0 14px">Claude writes one from your real projects${aiReady() ? ' in about 20 seconds' : '. Copy it back here and it is saved'}.</p><button class="btn" data-write>${aiReady() ? 'Write my cover letter' : 'Write with Claude'}</button>`}
 ${pasteBox('letter', 'Your cover letter', id)}</section>
 
 <section class="step"><div class="sh"><span class="n${nq ? ' ok' : ''}">${nq ? '✓' : '2'}</span><h2>Form questions</h2></div>
