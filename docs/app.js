@@ -237,7 +237,7 @@ ${j.followup ? `<div class="qa"><div class="a" style="color:var(--ink)">${esc(j.
 ${j.source === 'me' ? '<button class="link mute" data-delrole style="margin-top:8px">Delete this role</button>' : ''}
 </details>
 
-<div class="dock"><div class="two">${url ? `<a class="btn sec" href="${esc(url)}" target="_blank" rel="noopener">Open job ↗</a>` : '<span></span>'}<button class="btn" data-applied ${todo ? '' : 'disabled'}>${todo ? 'Mark applied' : 'Applied ✓'}</button></div></div>`;
+<div class="dock"><div class="two"><button class="btn sec" ${todo ? 'data-applied' : st(j) === 'applied' ? 'data-unapply aria-pressed="true"' : 'disabled'}>${todo ? 'Mark applied' : st(j) === 'applied' ? 'Applied ✓ · Undo' : esc(ST[st(j)])}</button>${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Open job ↗</a>` : '<span></span>'}</div></div>`;
 };
 
 let tf = 'active';
@@ -351,6 +351,7 @@ view.addEventListener('click', e => {
   else if (b.id === 'more') { const l = $('#letter'); l.classList.toggle('open'); b.textContent = l.classList.contains('open') ? 'Show less' : 'Read full letter'; }
   else if (d.len) { len = d.len; b.parentElement.querySelectorAll('button').forEach(c => c.setAttribute('aria-pressed', c === b)); }
   else if ('applied' in d) { setJob(jid, { status: 'applied', appliedOn: today() }); render(); toast('Marked applied. Follow-up reminder in 7 days.'); }
+  else if ('unapply' in d) { setJob(jid, { status: 'toapply', appliedOn: '' }); render(); toast('Moved back to your apply list'); }
   else if (d.tf) { tf = d.tf; render(); }
   else if (d.theme) { S.theme = d.theme; persist(); applyTheme(); render(); }
   else if ('backup' in d) {
