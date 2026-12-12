@@ -166,14 +166,14 @@ const view = $('#view');
 const item = (j, right) => `<a class="item" href="#job/${encodeURIComponent(j.id)}"><div>
 <div class="co">${j.source !== 'me' && days(j.added) < 2 && st(j) === 'toapply' ? '<span class="dot" aria-label="New"></span>' : ''}${esc(j.company)}</div>
 <h2>${esc(j.title)}</h2>
-<div class="meta">${esc((j.where || '').split(' · ')[0])}${j.pay ? ' · ' + esc(j.pay) : ''}</div></div>${right || '<span class="chev" aria-hidden="true">›</span>'}</a>`;
+<div class="meta">${esc((j.where || '').split(' · ')[0])}${j.pay ? ' · ' + esc(j.pay) : ''}</div>${st(j) === 'toapply' && j.letter ? `<div class="ready">Ready to send${j.mins ? ' · about ' + j.mins + ' min' : ''}</div>` : ''}</div>${right || '<span class="chev" aria-hidden="true">›</span>'}</a>`;
 
 const needsSetup = () => !P().name;
 
 const vApply = () => {
   const list = jobs().filter(j => st(j) === 'toapply').sort((a, b) => (b.added || '').localeCompare(a.added || '') || (b.fit || 0) - (a.fit || 0));
   const dues = jobs().filter(due).length;
-  return `<div class="head"><h1>${list.length ? list.length + ' role' + (list.length > 1 ? 's' : '') + ' to apply for' : 'All caught up'}</h1><p class="sub">Best matches first. About 5 minutes each.</p></div>
+  return `<div class="head"><h1>${list.length ? list.length + ' role' + (list.length > 1 ? 's' : '') + ' to apply for' : 'All caught up'}</h1><p class="sub">${list.some(j => j.letter) ? 'Letters and answers are written. Open one, copy, send.' : 'Best matches first. About 5 minutes each.'}</p></div>
 ${needsSetup() ? setupBox() : ''}
 ${dues ? `<a class="notice" href="#tracker"><span>${dues} application${dues > 1 ? 's' : ''} ready for a follow-up</span><span class="chev">›</span></a>` : ''}
 ${list.length ? `<div class="list">${list.map(j => item(j)).join('')}</div>` : '<div class="empty">New roles appear here when they are found.</div>'}
@@ -210,12 +210,14 @@ ${j.letter ? `<div class="letter" id="letter">${esc(j.letter)}</div>
 ${pasteBox('letter', 'Your cover letter', id)}</section>
 
 <section class="step"><div class="sh"><span class="n${nq ? ' ok' : ''}">${nq ? '✓' : '2'}</span><h2>Form questions</h2></div>
+${j.form ? `<p class="sub" style="margin:-6px 0 12px">${esc(j.form)}</p>` : ''}
 <div id="qas">${(j.answers || []).map((x, i) => `<div class="qa"><div class="q">${esc(x.q)}</div><div class="a">${esc(x.a)}</div><div class="tools"><button class="link" data-copya="${i}">Copy answer</button><button class="link mute" data-dela="${i}">Remove</button></div></div>`).join('')}</div>
 <div style="margin-top:${nq ? 14 : 0}px">
 <textarea id="question" aria-label="Question from the form" placeholder="Paste a question from the form"></textarea>
 <div class="seg" role="group" aria-label="Answer length">${['short', 'medium', 'long'].map(l => `<button data-len="${l}" aria-pressed="${l === len}">${l[0].toUpperCase() + l.slice(1)}</button>`).join('')}</div>
 <button class="btn sec" data-ask>${aiReady() ? 'Draft answer' : 'Draft with Claude'}</button>
-${S.pending && S.pending.jid === id && S.pending.kind === 'answer' ? `<p class="note">Question: ${esc(S.pending.q)}</p>` : ''}${pasteBox('answer', 'Claude\'s answer', id)}</div></section>
+${S.pending && S.pending.jid === id && S.pending.kind === 'answer' ? `<p class="note">Question: ${esc(S.pending.q)}</p>` : ''}${pasteBox('answer', 'Claude\'s answer', id)}</div>
+${(S.library || []).length ? `<details><summary>Common questions · ${S.library.length}</summary>${libList()}</details>` : ''}</section>
 
 <section class="step"><div class="sh"><span class="n">3</span><h2>Your details</h2></div>
 <p class="sub" style="margin:-6px 0 12px">Tap to copy into the form.</p>${details()}
@@ -258,6 +260,8 @@ ${needsSetup() ? setupBox() : ''}${p.name && miss.length ? `<div class="notice w
 <label for="p-background">Your CV and projects</label><textarea id="p-background" name="background" style="min-height:300px">${esc(p.background || '')}</textarea>
 <label for="p-style">Writing style</label><textarea id="p-style" name="style">${esc(p.style || '')}</textarea></details>
 <button class="btn" style="margin-top:20px">Save</button></form>
+
+${(S.library || []).length ? `<div class="section"><h2>Common answers</h2><p class="sub" style="margin:0 0 4px">Ready for questions most forms ask. Tap to copy.</p><details><summary>Show all ${S.library.length}</summary>${libList()}</details></div>` : ''}
 
 <div class="section"><h2>Your CVs</h2>
 <p class="sub" style="margin:0 0 12px">Saved on this phone. Download one to attach it to an application.</p>${cvRows()}
@@ -312,6 +316,7 @@ view.addEventListener('click', e => {
   else if ('copyl' in d) copy(j.letter, 'Letter copied');
   else if ('copya' in d) copy(j.answers[+d.copya].a, 'Answer copied');
   else if ('copyf' in d) copy(j.followup, 'Message copied');
+  else if (d.copylib) copy(S.library[+d.copylib].a, 'Answer copied');
   else if ('dela' in d) { const a = [...j.answers]; a.splice(+d.dela, 1); setJob(jid, { answers: a }); render(); }
   else if ('pdf' in d) makePdf(j);
   else if ('write' in d) { if (needsSetup()) return toast('Add your details in Profile first'); if (aiReady()) aiDraft('letter', letterPrompt(j), jid); else { openClaude(letterPrompt(j)); showHand('letter', jid); } }
@@ -376,6 +381,34 @@ view.addEventListener('submit', e => {
   }
 });
 
+/* ---------- private apply packs: encrypted in the repo, key only on this phone ---------- */
+const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+let ckey = null;
+const openPack = async path => {
+  if (!S.packKey || !crypto.subtle) return null;
+  ckey = ckey || await crypto.subtle.importKey('raw', unb64(S.packKey), 'AES-GCM', false, ['decrypt']);
+  const r = await fetch(path, { cache: 'no-cache' }); if (!r.ok) return null;
+  const o = await r.json();
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) }, ckey, unb64(o.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+};
+const loadPacks = async () => {
+  if (!S.packKey) return false; let changed = false;
+  try { const l = await openPack('packs/library.json'); if (l && Array.isArray(l.library)) { S.library = l.library; changed = true; } } catch (e) {}
+  for (const j of remote) {
+    if (!j.pack || (S.state[j.id] || {}).packed === j.pack) continue;
+    try {
+      const p = await openPack('packs/' + encodeURIComponent(j.id) + '.json'); if (!p) continue;
+      const cur = S.state[j.id] || {}; const have = new Set((cur.answers || []).map(x => x.q));
+      const patch = { packed: j.pack, answers: [...(p.answers || []).filter(x => !have.has(x.q)), ...(cur.answers || [])] };
+      if (p.letter && !cur.letter) patch.letter = p.letter;
+      S.state[j.id] = { ...cur, ...patch }; changed = true;
+    } catch (e) {}
+  }
+  if (changed) persist(); return changed;
+};
+const libList = () => (S.library || []).map((x, i) => `<div class="qa"><div class="q">${esc(x.q)}</div><div class="a">${esc(x.a)}</div><div class="tools"><button class="link" data-copylib="${i}">Copy answer</button></div></div>`).join('');
+
 /* ---------- one-time setup link: #setup=<deflate-raw, base64url JSON> ---------- */
 const importSetup = async () => {
   const m = location.hash.match(/^#setup=([A-Za-z0-9_-]+)/); if (!m) return;
@@ -389,8 +422,9 @@ const applySetup = async code => {
     const o = JSON.parse(txt);
     if (o.profile) S.profile = { ...(S.profile || {}), ...o.profile };
     if (o.appKey) S.appKey = o.appKey;
+    if (o.packKey && o.packKey !== S.packKey) { S.packKey = o.packKey; ckey = null; for (const k in S.state) delete S.state[k].packed; }
     for (const [id, letter] of Object.entries(o.letters || {})) if (!S.state[id]?.letter) setJob(id, { letter });
-    persist(); toast('Your details are set up on this phone'); return true;
+    persist(); toast('Your details are set up on this phone'); loadPacks().then(c => c && render()); return true;
   } catch (e) { toast('That setup link did not work'); return false; }
 };
 const codeFrom = t => { const m = String(t || '').match(/setup=([A-Za-z0-9_-]{50,})/) || String(t || '').trim().match(/^([A-Za-z0-9_-]{200,})$/); return m ? m[1] : ''; };
@@ -408,6 +442,7 @@ const setupBox = () => `<div class="card" style="margin:0 0 16px"><h2 style="mar
   catch (e) { toast('Offline: showing saved roles'); }
   if (remote.length) { try { localStorage.setItem('apply.jobs', JSON.stringify(remote)); } catch (e) {} }
   else { try { remote = JSON.parse(localStorage.getItem('apply.jobs') || '[]'); } catch (e) {} }
+  await loadPacks();
   const a = document.activeElement; if (!(a && view.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

@@ -11,7 +11,11 @@
    "fit": 97,
    "why": "Own the whole onboarding journey for a PropTech CRM. Your Husssl onboarding (10 to 6–7 min) and SubSmart (50% faster onboarding) are exactly this.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 5,
+   "ats": "Ashby",
+   "form": "Ashby form. The likely questions are answered below. For anything else, see Common questions."
   },
   {
    "id": "stride-health",
@@ -23,7 +27,11 @@
    "fit": 94,
    "why": "0–1 native health app with conversational and AI features. Mirrors your HouzX and Nirva Health work.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 5,
+   "ats": "Workable",
+   "form": "Workable form. The likely questions are answered below. For anything else, see Common questions."
   },
   {
    "id": "twinkl-ai-tools",
@@ -35,7 +43,11 @@
    "fit": 92,
    "why": "AI interfaces, design systems, WCAG and no dedicated PM. Over 200 applicants already, so apply now.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 5,
+   "ats": "LinkedIn",
+   "form": "LinkedIn form. The likely questions are answered below. For anything else, see Common questions."
   },
   {
    "id": "mark43-senior",
@@ -47,7 +59,11 @@
    "fit": 88,
    "why": "Complex enterprise workflows for UK police. Wants 7+ years, Figma and design systems, which you match.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 8,
+   "ats": "Greenhouse",
+   "form": "Greenhouse form. Every question on it is answered below, in order."
   },
   {
    "id": "quantumloop-senior",
@@ -59,7 +75,11 @@
    "fit": 86,
    "why": "AI receptionist for NHS GP practices. Healthcare workflows plus voice and conversation design.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 5,
+   "ats": "Workable",
+   "form": "Workable form. The likely questions are answered below. For anything else, see Common questions."
   },
   {
    "id": "faculty-senior",
@@ -71,7 +91,11 @@
    "fit": 83,
    "why": "Designing how people and AI agents make decisions together, for expert users.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 5,
+   "ats": "Ashby",
+   "form": "Ashby form. The likely questions are answered below. For anything else, see Common questions."
   },
   {
    "id": "rmg-digital",
@@ -83,7 +107,11 @@
    "fit": 81,
    "why": "Consumer iOS, Android and web with research, design systems, WCAG and AI tools.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 5,
+   "ats": "LinkedIn",
+   "form": "LinkedIn form. The likely questions are answered below. For anything else, see Common questions."
   },
   {
    "id": "conveo-info",
@@ -95,7 +123,11 @@
    "fit": 80,
    "why": "AI research platform turning thousands of interviews into insight. Your research background is a real asset here.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 5,
+   "ats": "Ashby",
+   "form": "Ashby form. The likely questions are answered below. For anything else, see Common questions."
   },
   {
    "id": "octopus-ev",
@@ -107,7 +139,11 @@
    "fit": 78,
    "why": "Online EV buying journeys, research and design systems. Your drop-off and onboarding results fit.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 6,
+   "ats": "Lever",
+   "form": "Lever form. Every question on it is answered below, in order."
   },
   {
    "id": "elastic-search",
@@ -119,7 +155,11 @@
    "fit": 76,
    "why": "Search and LLM product. Natural-language search is the hook; more technical than your past roles.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 6,
+   "ats": "LinkedIn",
+   "form": "LinkedIn form. The likely questions are answered below. For anything else, see Common questions."
   },
   {
    "id": "trainline-ai-ds",
@@ -131,7 +171,11 @@
    "fit": 74,
    "why": "Design systems, tokens and WCAG, made usable by AI tools. Fixed-term but well paid.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 6,
+   "ats": "Ashby",
+   "form": "Ashby form. Every question on it is answered below, in order."
   },
   {
    "id": "street-pm-agentic",
@@ -143,7 +187,11 @@
    "fit": 72,
    "why": "Posted today. Own the roadmap for an AI agent platform for estate agents; your HouzX property AI work is the bridge.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 5,
+   "ats": "Ashby",
+   "form": "Ashby form. The likely questions are answered below. For anything else, see Common questions."
   },
   {
    "id": "cuspai",
@@ -155,7 +203,11 @@
    "fit": 70,
    "why": "First designer on AI tools for materials scientists. 0–1 ownership, but a very technical audience.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 5,
+   "ats": "Ashby",
+   "form": "Ashby form. The likely questions are answered below. For anything else, see Common questions."
   },
   {
    "id": "interact-pm-health",
@@ -167,7 +219,11 @@
    "fit": 70,
    "why": "PM role that wants UX understanding plus Claude and Figma Make. A natural route from design into product.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 3,
+   "ats": "Reed",
+   "form": "Reed: your CV plus the cover letter. Any screening questions are answered below."
   },
   {
    "id": "termgrid",
@@ -179,7 +235,11 @@
    "fit": 68,
    "why": "B2B fintech SaaS, owning one area with AI-built prototypes. Pitched a little below your level.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 8,
+   "ats": "Lever",
+   "form": "Lever form. Every question on it is answered below, in order."
   },
   {
    "id": "emagine-sheffield",
@@ -191,7 +251,11 @@
    "fit": 62,
    "why": "Financial services apps with Figma, WCAG and design systems. Needs Microsoft Fluent UI or Power Apps.",
    "added": "2026-12-11",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "pack": 1,
+   "mins": 3,
+   "ats": "Reed",
+   "form": "Reed: your CV plus the cover letter. Any screening questions are answered below."
   }
  ]
 }

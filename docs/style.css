@@ -29,6 +29,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .item>div{flex:1}
 .co{font-size:14px;color:var(--mute)}
 .meta{font-size:14px;color:var(--mute);margin-top:2px}
+.ready{font-size:13px;font-weight:600;color:var(--acc);margin-top:4px}
 .chev{color:var(--mute);font-size:22px;line-height:1}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:1px}
 .pill{font-size:13px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--soft);white-space:nowrap}
