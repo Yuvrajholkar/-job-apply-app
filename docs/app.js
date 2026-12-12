@@ -172,12 +172,30 @@ const needsSetup = () => !P().name;
 const needsKey = () => !S.packPriv && remote.some(j => j.pack);
 const keyBox = () => setupBox().replace('<h2 style="margin-bottom:6px">Load your details</h2>', '<h2 style="margin-bottom:6px">Unlock your ready letters</h2>').replace('In the chat, press and hold the setup link', 'Your cover letters and answers are written but locked. In the chat, press and hold the newest setup link');
 
+const isPM = j => /product (manager|owner)|\b(pm|po)\b/i.test(j.title || '');
+const isLI = j => j.ats === 'LinkedIn' || /linkedin\.com/.test(j.url || '');
+const FILTERS = [
+  ['all', 'All', () => true],
+  ['design', 'Design', j => !isPM(j)],
+  ['pm', 'PM / PO', isPM],
+  ['remote', 'Remote', j => /remote/i.test(j.where || '')],
+  ['north', 'Manchester & Yorkshire', j => /manchester|leeds|sheffield|york|bradford|hull|huddersfield|wakefield|harrogate|salford/i.test(j.where || '')],
+  ['london', 'London', j => /london/i.test(j.where || '')],
+  ['quick', 'Quick, 5 min or less', j => j.mins && j.mins <= 5],
+  ['linkedin', 'LinkedIn', isLI],
+  ['company', 'Company sites', j => !isLI(j) && !/reed\.co\.uk|indeed|totaljobs/.test(j.url || '')],
+];
+const order = j => { const i = remote.findIndex(r => r.id === j.id); return i < 0 ? 1e6 + S.mine.findIndex(m => m.id === j.id) : i; };
 const vApply = () => {
-  const list = jobs().filter(j => st(j) === 'toapply').sort((a, b) => (b.added || '').localeCompare(a.added || '') || (b.fit || 0) - (a.fit || 0));
+  const all = jobs().filter(j => st(j) === 'toapply').sort((a, b) => (b.added || '').localeCompare(a.added || '') || order(b) - order(a));
+  const fs = FILTERS.filter(([k, , f]) => k === 'all' || all.some(f));
+  if (!fs.some(([k]) => k === S.af)) S.af = 'all';
+  const list = all.filter(FILTERS.find(([k]) => k === S.af)[2]);
   const dues = jobs().filter(due).length;
-  return `<div class="head"><h1>${list.length ? list.length + ' role' + (list.length > 1 ? 's' : '') + ' to apply for' : 'All caught up'}</h1><p class="sub">${list.some(j => j.letter) ? 'Letters and answers are written. Open one, copy, send.' : 'Best matches first. About 5 minutes each.'}</p></div>
+  return `<div class="head"><h1>${all.length ? all.length + ' role' + (all.length > 1 ? 's' : '') + ' to apply for' : 'All caught up'}</h1><p class="sub">${all.some(j => j.letter) ? 'Newest first. Letters and answers are written: open one, copy, send.' : 'Newest first. About 5 minutes each.'}</p></div>
 ${needsSetup() ? setupBox() : needsKey() ? keyBox() : ''}
 ${dues ? `<a class="notice" href="#tracker"><span>${dues} application${dues > 1 ? 's' : ''} ready for a follow-up</span><span class="chev">›</span></a>` : ''}
+${all.length > 1 ? `<div class="chips" role="group" aria-label="Filter roles">${fs.map(([k, l, f]) => `<button data-af="${k}" aria-pressed="${S.af === k}">${l} <span>${all.filter(f).length}</span></button>`).join('')}</div>` : ''}
 ${list.length ? `<div class="list">${list.map(j => item(j)).join('')}</div>` : '<div class="empty">New roles appear here when they are found.</div>'}
 <a class="link" href="#add" style="margin-top:12px">+ Add a role I found</a>`;
 };
@@ -353,6 +371,7 @@ view.addEventListener('click', e => {
   else if ('applied' in d) { setJob(jid, { status: 'applied', appliedOn: today() }); render(); toast('Marked applied. Follow-up reminder in 7 days.'); }
   else if ('unapply' in d) { setJob(jid, { status: 'toapply', appliedOn: '' }); render(); toast('Moved back to your apply list'); }
   else if (d.tf) { tf = d.tf; render(); }
+  else if (d.af) { S.af = d.af; persist(); render(); }
   else if (d.theme) { S.theme = d.theme; persist(); applyTheme(); render(); }
   else if ('backup' in d) {
     const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
