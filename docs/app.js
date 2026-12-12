@@ -178,10 +178,6 @@ const FILTERS = [
   ['all', 'All', () => true],
   ['design', 'Design', j => !isPM(j)],
   ['pm', 'PM / PO', isPM],
-  ['remote', 'Remote', j => /remote/i.test(j.where || '')],
-  ['north', 'Manchester & Yorkshire', j => /manchester|leeds|sheffield|york|bradford|hull|huddersfield|wakefield|harrogate|salford/i.test(j.where || '')],
-  ['london', 'London', j => /london/i.test(j.where || '')],
-  ['quick', 'Quick, 5 min or less', j => j.mins && j.mins <= 5],
   ['linkedin', 'LinkedIn', isLI],
   ['company', 'Company sites', j => !isLI(j) && !/reed\.co\.uk|indeed|totaljobs/.test(j.url || '')],
 ];
