@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12",
+ "updated": "2026-12-13",
  "jobs": [
   {
    "id": "street-onboarding",
@@ -272,6 +272,54 @@
    "mins": 5,
    "ats": "Workable",
    "form": "Workable form. The likely questions are answered below. For anything else, see Common questions."
+  },
+  {
+   "id": "rightmove-senior-pd",
+   "title": "Senior Product Designer, Mortgages",
+   "company": "Rightmove",
+   "where": "London · hybrid, 2 office days a week",
+   "pay": "",
+   "url": "https://job-boards.eu.greenhouse.io/rightmovecareers/jobs/5048336101",
+   "fit": 80,
+   "why": "Regulated B2C mortgage journeys on a property platform, close to the FCA-bound Aartha cash-flow work and HouzX rental flows.",
+   "added": "2026-12-13",
+   "checked": "2026-12-13",
+   "pack": 1,
+   "mins": 5,
+   "ats": "Greenhouse",
+   "form": "Greenhouse form. Every question on it is answered below, in order."
+  },
+  {
+   "id": "hyperexponential-pd",
+   "title": "Product Designer",
+   "company": "hyperexponential",
+   "where": "London · hybrid",
+   "pay": "",
+   "url": "https://jobs.ashbyhq.com/hyperexponential/d4293ece-f7c4-41f2-b902-c9b7b0e9aafb",
+   "fit": 74,
+   "why": "AI pricing tools for expert underwriters, a close match to PockitSurv's AI reports for expert witness surveyors.",
+   "added": "2026-12-13",
+   "checked": "2026-12-13",
+   "pack": 1,
+   "mins": 6,
+   "ats": "Ashby",
+   "form": "Ashby form. The likely questions are answered below. For anything else, see Common questions."
+  },
+  {
+   "id": "wise-spm-account-details",
+   "title": "Senior Product Manager, Account Details",
+   "company": "Wise",
+   "where": "London · on-site",
+   "pay": "£93,000 to £120,000",
+   "url": "https://wise.jobs/job/senior-product-manager-account-details-in-london-jid-4647",
+   "fit": 55,
+   "why": "PM role that asks for strong UX skills; Aartha's MVP scoping and North Star metric is the best match, but there is no PM title yet.",
+   "added": "2026-12-13",
+   "checked": "2026-12-13",
+   "pack": 1,
+   "mins": 8,
+   "ats": "Other",
+   "form": "Other form. The likely questions are answered below. For anything else, see Common questions."
   }
  ]
 }
