@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "jobs": [
   {
    "id": "street-onboarding",
@@ -400,6 +400,70 @@
    "mins": 8,
    "ats": "Other",
    "form": "Other form. The likely questions are answered below. For anything else, see Common questions."
+  },
+  {
+   "id": "allica-product-designer",
+   "title": "Product Designer",
+   "company": "Allica Bank",
+   "where": "London · hybrid",
+   "pay": "",
+   "url": "https://jobs.ashbyhq.com/allica-bank/d3d8ddee-3c01-4422-bee8-707d42065e48",
+   "fit": 78,
+   "why": "0-1 fintech squad for accounting practices with AI prototyping, a close match to SubSmart's invoice-linked approvals (-70% admin) and Aartha.",
+   "ats": "Ashby",
+   "mins": 6,
+   "form": "Ashby form. The likely questions are answered below. For anything else, see Common questions.",
+   "added": "2026-12-15",
+   "checked": "2026-12-15",
+   "pack": 1
+  },
+  {
+   "id": "elsevier-ux-designer-ii",
+   "title": "UX Designer II, Submissions",
+   "company": "Elsevier",
+   "where": "London · London Wall office",
+   "pay": "",
+   "url": "https://relx.wd3.myworkdayjobs.com/relx/job/London-Wall/UX-Designer-II_R121721",
+   "fit": 70,
+   "why": "Tools for authors, reviewers and editors with AI prototyping, matching PockitSurv's report tool for work under legal scrutiny.",
+   "ats": "Other",
+   "mins": 10,
+   "form": "Other form. The likely questions are answered below. For anything else, see Common questions.",
+   "added": "2026-12-15",
+   "checked": "2026-12-15",
+   "pack": 1
+  },
+  {
+   "id": "remote-senior-pd-ii",
+   "title": "Senior Product Designer II",
+   "company": "Remote",
+   "where": "Remote · UK eligible, fully remote",
+   "pay": "",
+   "url": "https://apply.remote.com/jobs/3ef6b3ec-8bba-4276-a8ae-861d03c37372",
+   "fit": 72,
+   "why": "Complex HR and payroll B2B SaaS with AI prototyping and a design system, matching Husssl's onboarding work (10 to 6-7 minutes).",
+   "ats": "Other",
+   "mins": 7,
+   "form": "Other form. The likely questions are answered below. For anything else, see Common questions.",
+   "added": "2026-12-15",
+   "checked": "2026-12-15",
+   "pack": 1
+  },
+  {
+   "id": "i6-product-manager",
+   "title": "Product Manager",
+   "company": "i6 Group",
+   "where": "Remote UK · Manchester or London office meet-ups",
+   "pay": "",
+   "url": "https://jobs.ashbyhq.com/i6/b60a4d73-2bf3-4ac9-84f8-f8b0b5f7d212",
+   "fit": 55,
+   "why": "Field operations B2B SaaS for aviation fuelling, like SubSmart's on-site workflow, but it asks for 5-8 years as a PM.",
+   "ats": "Ashby",
+   "mins": 6,
+   "form": "Ashby form. The likely questions are answered below. For anything else, see Common questions.",
+   "added": "2026-12-15",
+   "checked": "2026-12-15",
+   "pack": 1
   }
  ]
 }
