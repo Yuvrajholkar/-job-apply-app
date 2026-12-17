@@ -251,7 +251,7 @@ ${j.followup ? `<div class="qa"><div class="a" style="color:var(--ink)">${esc(j.
 ${j.source === 'me' ? '<button class="link mute" data-delrole style="margin-top:8px">Delete this role</button>' : ''}
 </details>
 
-<div class="dock"><div class="two"><button class="btn sec" ${todo ? 'data-applied' : st(j) === 'applied' ? 'data-unapply aria-pressed="true"' : 'disabled'}>${todo ? 'Mark applied' : st(j) === 'applied' ? 'Applied ✓ · Undo' : esc(ST[st(j)])}</button>${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Open job ↗</a>` : '<span></span>'}</div></div>`;
+<div class="dock"><div class="two"><button class="btn sec" ${todo ? 'data-applied' : st(j) === 'applied' ? 'data-unapply aria-pressed="true"' : 'disabled'}>${todo ? 'Mark applied' : st(j) === 'applied' ? 'Applied ✓ · Undo' : esc(ST[st(j)])}</button>${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" data-openjob>Open job ↗</a>` : '<span></span>'}</div></div>`;
 };
 
 let tf = 'active';
@@ -326,6 +326,24 @@ addEventListener('hashchange', () => { if (location.hash.startsWith('#setup=')) 
 const jidNow = () => { const m = route().match(/^job\/(.+)/); return m ? decodeURIComponent(m[1]) : null; };
 const showHand = (kind, jid, q) => { S.pending = { kind, jid, q: q || '' }; persist(); const c = $('#hand-' + kind); if (c) { c.hidden = false; setTimeout(() => c.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); } };
 
+/* Open the job in a separate browser tab/app, so the user can switch back here to copy details.
+   On the iPhone home-screen app a plain new-tab link opens a sheet that covers the app, so send it to Safari itself. */
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const openJob = url => {
+  if (isIOS && standalone()) {
+    let left = false; const away = () => { left = true; };
+    document.addEventListener('visibilitychange', away, { once: true }); addEventListener('blur', away, { once: true });
+    location.href = 'x-safari-' + url;
+    // Older iPhones without x-safari- links: fall back to the normal new-tab sheet.
+    setTimeout(() => { if (!left) window.open(url, '_blank', 'noopener'); }, 1200);
+    toast('Opened in Safari. Switch back here to copy');
+  } else { window.open(url, '_blank', 'noopener'); toast('Opened in a new tab'); }
+};
+view.addEventListener('click', e => {
+  const a = e.target.closest('a[data-openjob]'); if (!a) return;
+  e.preventDefault(); openJob(a.href);
+});
 view.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset; const jid = jidNow(); const j = jid && job(jid);
   if ('copyq' in d) copy(quick()[+d.copyq][1]);
