@@ -1,6 +1,22 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "jobs": [
+  {
+   "id": "bondsmith-pm-client-delivery",
+   "title": "Product Manager (Client Delivery)",
+   "company": "Bondsmith",
+   "where": "London · hybrid, about 3 office days a week, some UK client visits",
+   "pay": "",
+   "url": "https://job-boards.eu.greenhouse.io/bondsmith/jobs/5090446101",
+   "fit": 66,
+   "why": "Client-facing product role at an FCA-regulated savings platform, close to your Aartha Open Banking work; posted 30 Dec, no applicant count shown.",
+   "ats": "Greenhouse",
+   "mins": 3,
+   "form": "Greenhouse form. Every question on it is answered below, in order.",
+   "added": "2027-01-01",
+   "checked": "2027-01-01",
+   "pack": 1
+  },
   {
    "id": "oaknorth-product-designer",
    "title": "Product Designer",
