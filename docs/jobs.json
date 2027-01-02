@@ -1,6 +1,38 @@
 {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "jobs": [
+  {
+   "id": "dwp-interaction-designer",
+   "title": "Interaction Designer",
+   "company": "DWP Digital",
+   "where": "Leeds, Manchester, Sheffield, Birmingham, Blackpool or Newcastle · hybrid",
+   "pay": "Up to £47,362",
+   "url": "https://www.civilservicejobs.service.gov.uk/csr/jobs.cgi?jcode=2026296",
+   "fit": 82,
+   "why": "Accessible public services from a Leeds hub, a good match for your on-site research and WCAG work on SubSmart; advertised 1 Jan, closes 10 Jan, no applicant count shown.",
+   "ats": "Other",
+   "mins": 10,
+   "form": "Civil Service Jobs form. The essential criteria and likely questions are answered below. For anything else, see Common questions.",
+   "added": "2027-01-02",
+   "checked": "2027-01-02",
+   "pack": 1
+  },
+  {
+   "id": "superdispatch-senior-pd",
+   "title": "Senior Product Designer",
+   "company": "Super Dispatch",
+   "where": "Remote · UK and Europe",
+   "pay": "",
+   "url": "https://superdispatch.breezy.hr/p/86676359fa53-senior-product-designer",
+   "fit": 80,
+   "why": "Complex B2B workflows linking field and office teams, very close to SubSmart; posted 31 Dec, no applicant count shown.",
+   "ats": "Other",
+   "mins": 5,
+   "form": "Breezy form. The likely questions are answered below. For anything else, see Common questions.",
+   "added": "2027-01-02",
+   "checked": "2027-01-02",
+   "pack": 1
+  },
   {
    "id": "bondsmith-pm-client-delivery",
    "title": "Product Manager (Client Delivery)",
